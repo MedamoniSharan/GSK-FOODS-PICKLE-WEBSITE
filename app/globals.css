@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+:root {
+  --gsk-bg: #f9f4ef;
+  --gsk-bg-secondary: #fdf8e4;
+  --gsk-bg-footer: #f6e8de;
+  --gsk-border: #ded5cd;
+  --gsk-heading: #211e1e;
+  --gsk-text: #545252;
+  --gsk-crimson: #e51e25;
+  --gsk-maroon: #8b1218;
+  --gsk-gold: #d68641;
+  --gsk-green: #1e7e34;
+}
+
+@theme inline {
+  --font-sans: var(--font-jost), "Jost", sans-serif;
+  --font-serif: var(--font-besley), "Besley", serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--gsk-bg);
+  color: var(--gsk-text);
+  font-family: var(--font-jost), "Jost", system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+}
+
+.heading-highlight {
+  font-family: var(--font-besley), "Besley", Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+  color: var(--gsk-crimson);
+}
+
+/* Custom subtle scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f3ebe3;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbbdb1;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #9f8f82;
+}
