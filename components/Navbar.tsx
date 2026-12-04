@@ -127,7 +127,7 @@ export default function Navbar({
               onClick={() => handleCategoryNav("sweets")}
               className="hover:text-[#E51E25] transition-colors py-2 cursor-pointer"
             >
-              Traditional Sweets
+              Sweets &amp; Snacks
             </button>
 
             <button
@@ -297,7 +297,7 @@ export default function Navbar({
                 onClick={() => handleCategoryNav("sweets")}
                 className="text-left px-3 py-2.5 rounded hover:bg-[#FDF8E4] cursor-pointer flex justify-between"
               >
-                <span>Traditional Sweets</span>
+                <span>Sweets &amp; Snacks</span>
                 <span className="text-xs text-[#D68641]">9</span>
               </button>
               <button

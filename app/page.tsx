@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useCallback } from "react";
-import { Product, ProductCategory } from "@/data/products";
+import { PackWeight, Product, ProductCategory } from "@/data/products";
 import AnnouncementBar from "@/components/AnnouncementBar";
 import Navbar from "@/components/Navbar";
 import HeroSlideshow from "@/components/HeroSlideshow";
@@ -22,35 +22,42 @@ export default function HomePage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [cart, setCart] = useState<CartItem[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
-  const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(
-    null
+  const [quickViewState, setQuickViewState] = useState<{
+    product: Product;
+    weight: PackWeight;
+  } | null>(null);
+  const [recentlyAddedKey, setRecentlyAddedKey] = useState<string | null>(null);
+
+  const handleAddToCart = useCallback(
+    (product: Product, weight: PackWeight, qty = 1) => {
+      const key = `${product.id}-${weight}`;
+      const unitPrice = product.prices[weight];
+
+      setCart((prev) => {
+        const existing = prev.find((item) => item.key === key);
+        if (existing) {
+          return prev.map((item) =>
+            item.key === key
+              ? { ...item, quantity: item.quantity + qty }
+              : item
+          );
+        }
+        return [...prev, { key, product, weight, unitPrice, quantity: qty }];
+      });
+
+      setRecentlyAddedKey(key);
+      setTimeout(() => {
+        setRecentlyAddedKey((curr) => (curr === key ? null : curr));
+      }, 1300);
+    },
+    []
   );
-  const [recentlyAddedId, setRecentlyAddedId] = useState<string | null>(null);
 
-  const handleAddToCart = useCallback((product: Product, qty = 1) => {
-    setCart((prev) => {
-      const existing = prev.find((item) => item.product.id === product.id);
-      if (existing) {
-        return prev.map((item) =>
-          item.product.id === product.id
-            ? { ...item, quantity: item.quantity + qty }
-            : item
-        );
-      }
-      return [...prev, { product, quantity: qty }];
-    });
-
-    setRecentlyAddedId(product.id);
-    setTimeout(() => {
-      setRecentlyAddedId((curr) => (curr === product.id ? null : curr));
-    }, 1300);
-  }, []);
-
-  const handleUpdateQty = useCallback((productId: string, delta: number) => {
+  const handleUpdateQty = useCallback((itemKey: string, delta: number) => {
     setCart((prev) =>
       prev
         .map((item) =>
-          item.product.id === productId
+          item.key === itemKey
             ? { ...item, quantity: item.quantity + delta }
             : item
         )
@@ -58,8 +65,8 @@ export default function HomePage() {
     );
   }, []);
 
-  const handleRemoveItem = useCallback((productId: string) => {
-    setCart((prev) => prev.filter((item) => item.product.id !== productId));
+  const handleRemoveItem = useCallback((itemKey: string) => {
+    setCart((prev) => prev.filter((item) => item.key !== itemKey));
   }, []);
 
   const totalCartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
@@ -90,9 +97,11 @@ export default function HomePage() {
           onSelectCategory={setSelectedCategory}
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
-          onAddToCart={(p) => handleAddToCart(p, 1)}
-          onQuickView={setQuickViewProduct}
-          recentlyAddedId={recentlyAddedId}
+          onAddToCart={(p, w) => handleAddToCart(p, w, 1)}
+          onQuickView={(product, weight) =>
+            setQuickViewState({ product, weight })
+          }
+          recentlyAddedKey={recentlyAddedKey}
         />
 
         <HeritageStoryFaq />
@@ -112,8 +121,9 @@ export default function HomePage() {
       />
 
       <QuickViewModal
-        product={quickViewProduct}
-        onClose={() => setQuickViewProduct(null)}
+        product={quickViewState?.product ?? null}
+        initialWeight={quickViewState?.weight}
+        onClose={() => setQuickViewState(null)}
         onAddToCart={handleAddToCart}
       />
     </div>

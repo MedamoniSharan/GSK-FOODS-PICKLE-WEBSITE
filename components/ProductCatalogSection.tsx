@@ -1,8 +1,21 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Search, SlidersHorizontal, Flame, ArrowRight } from "lucide-react";
-import { PRODUCTS, Product, ProductCategory } from "@/data/products";
+import {
+  Search,
+  SlidersHorizontal,
+  Flame,
+  ArrowRight,
+  Scale,
+} from "lucide-react";
+import {
+  PACK_WEIGHTS,
+  PackWeight,
+  PRODUCTS,
+  Product,
+  ProductCategory,
+  formatPrice,
+} from "@/data/products";
 import ProductCard from "./ProductCard";
 
 interface ProductCatalogSectionProps {
@@ -10,32 +23,46 @@ interface ProductCatalogSectionProps {
   onSelectCategory: (cat: ProductCategory | "all") => void;
   searchQuery: string;
   onSearchChange: (q: string) => void;
-  onAddToCart: (product: Product) => void;
-  onQuickView: (product: Product) => void;
-  recentlyAddedId: string | null;
+  onAddToCart: (product: Product, weight: PackWeight) => void;
+  onQuickView: (product: Product, weight: PackWeight) => void;
+  recentlyAddedKey: string | null;
 }
 
-const TABS: { id: ProductCategory | "all"; label: string; count: number }[] = [
-  { id: "all", label: "All Products", count: PRODUCTS.length },
+const TABS: {
+  id: ProductCategory | "all";
+  label: string;
+  count: number;
+  range: string;
+}[] = [
+  {
+    id: "all",
+    label: "All Products",
+    count: PRODUCTS.length,
+    range: "₹87.50 – ₹1,400",
+  },
   {
     id: "veg-pickles",
-    label: "Veg Pickles (500g)",
+    label: "Pickles – Veg",
     count: PRODUCTS.filter((p) => p.category === "veg-pickles").length,
+    range: "₹110 – ₹500",
   },
   {
     id: "non-veg-pickles",
-    label: "Non-Veg Pickles (500g)",
+    label: "Pickles – Non-Veg",
     count: PRODUCTS.filter((p) => p.category === "non-veg-pickles").length,
+    range: "₹225 – ₹1,400",
   },
   {
     id: "sweets",
-    label: "Traditional Sweets (1kg)",
+    label: "Sweets & Snacks",
     count: PRODUCTS.filter((p) => p.category === "sweets").length,
+    range: "₹87.50 – ₹1,000",
   },
   {
     id: "karam-podis",
-    label: "Karam Podis (250g)",
+    label: "Karam Podis",
     count: PRODUCTS.filter((p) => p.category === "karam-podis").length,
+    range: "₹150 – ₹720",
   },
 ];
 
@@ -46,12 +73,15 @@ export default function ProductCatalogSection({
   onSearchChange,
   onAddToCart,
   onQuickView,
-  recentlyAddedId,
+  recentlyAddedKey,
 }: ProductCatalogSectionProps) {
   const [sortBy, setSortBy] = useState<"featured" | "price-asc" | "price-desc">(
     "featured"
   );
   const [vegOnly, setVegOnly] = useState(false);
+  const [activeWeightView, setActiveWeightView] = useState<
+    PackWeight | "default"
+  >("default");
 
   const bestSellers = useMemo(
     () =>
@@ -96,14 +126,21 @@ export default function ProductCatalogSection({
       );
     }
 
+    const getComparePrice = (p: Product) =>
+      activeWeightView === "default"
+        ? p.prices[p.weight]
+        : p.prices[activeWeightView];
+
     if (sortBy === "price-asc") {
-      list.sort((a, b) => a.price - b.price);
+      list.sort((a, b) => getComparePrice(a) - getComparePrice(b));
     } else if (sortBy === "price-desc") {
-      list.sort((a, b) => b.price - a.price);
+      list.sort((a, b) => getComparePrice(b) - getComparePrice(a));
     }
 
     return list;
-  }, [selectedCategory, searchQuery, sortBy, vegOnly]);
+  }, [selectedCategory, searchQuery, sortBy, vegOnly, activeWeightView]);
+
+  const activeTabInfo = TABS.find((t) => t.id === selectedCategory);
 
   return (
     <>
@@ -135,38 +172,38 @@ export default function ProductCatalogSection({
                 product={product}
                 onAddToCart={onAddToCart}
                 onQuickView={onQuickView}
-                justAdded={recentlyAddedId === product.id}
+                justAdded={recentlyAddedKey?.startsWith(product.id + "-") ?? false}
               />
             ))}
           </div>
         </div>
       </section>
 
-      {/* 2. Dark Maroon Guntur Spotlight Banner (Mirrors Priya Foods Video/Feature Break) */}
+      {/* 2. Dark Maroon Guntur Spotlight Banner */}
       <section className="bg-[#5B0E13] text-white py-12 sm:py-14">
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6 flex flex-col lg:flex-row items-center justify-between gap-8">
           <div className="space-y-3 max-w-2xl text-center lg:text-left">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-[#F6C453] text-xs font-semibold uppercase tracking-wider">
               <Flame className="w-3.5 h-3.5" />
-              Authentic Guntur Recipe Craft
+              Authentic Guntur Recipe Craft • 250g / 500g / 1kg Packs
             </div>
             <h2 className="text-2xl sm:text-4xl font-semibold leading-tight">
               Handcrafted Veg &amp; Non-Veg Pickles,{" "}
               <span className="font-serif italic text-[#F6C453]">
-                Pure Ghee Sweets
+                Sweets &amp; Snacks
               </span>{" "}
               &amp; Spice Podis
             </h2>
             <p className="text-sm sm:text-base text-[#F6E8DE]">
-              Prepared fresh at Nehru Nagar 10th line, Guntur. Zero shortcuts—just
-              time-honored Telugu flavors packed hygienically for your family.
+              Available in convenient 250g, 500g, and 1kg family jars &amp; packs.
+              Prepared fresh at Nehru Nagar 10th line, Guntur.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-4 shrink-0">
             <div className="px-5 py-3 rounded-[8px] bg-black/25 border border-white/15 text-center">
-              <div className="text-2xl font-bold text-[#F6C453]">26+</div>
-              <div className="text-xs text-[#F6E8DE]">Authentic Varieties</div>
+              <div className="text-2xl font-bold text-[#F6C453]">3 Sizes</div>
+              <div className="text-xs text-[#F6E8DE]">250g • 500g • 1kg</div>
             </div>
             <div className="px-5 py-3 rounded-[8px] bg-black/25 border border-white/15 text-center">
               <div className="text-2xl font-bold text-[#F6C453]">24/7</div>
@@ -187,20 +224,20 @@ export default function ProductCatalogSection({
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
           <div className="text-center max-w-2xl mx-auto mb-8">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E51E25] mb-1">
-              Complete GSK Foods Menu
+              Complete GSK Foods Menu • 250g / 500g / 1kg
             </p>
             <h2 className="text-2xl sm:text-4xl font-semibold text-[#211E1E]">
               Taste What&apos;s <span className="heading-highlight">Fresh</span>{" "}
               in Our Kitchen
             </h2>
             <p className="text-sm text-[#545252] mt-2">
-              Browse all Veg Pickles (500g), Non-Veg Pickles (500g), Traditional
-              Sweets (1kg), and Karam Podis (250g).
+              Pick any pack size (250g, 500g, or 1kg) directly on each item, or
+              toggle a pack size below to compare prices across the entire range.
             </p>
           </div>
 
           {/* Category Filter Tabs */}
-          <div className="flex flex-wrap items-center justify-center gap-2.5 mb-6">
+          <div className="flex flex-wrap items-center justify-center gap-2.5 mb-4">
             {TABS.map((tab) => {
               const active = selectedCategory === tab.id;
               return (
@@ -227,20 +264,61 @@ export default function ProductCatalogSection({
             })}
           </div>
 
-          {/* Search, Veg Toggle & Sort Bar */}
-          <div className="bg-[#FFFDF9] border border-[#DED5CD] rounded-[8px] p-3 sm:p-4 mb-8 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+          {/* Active Category Price Range Summary Banner */}
+          {activeTabInfo && (
+            <div className="flex flex-wrap items-center justify-center gap-3 mb-6 text-xs sm:text-sm">
+              <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FDF8E4] border border-[#DED5CD] text-[#211E1E] font-medium">
+                <Scale className="w-3.5 h-3.5 text-[#E51E25]" />
+                <strong>{activeTabInfo.label}</strong> Price Range:{" "}
+                <strong className="text-[#8B1218]">{activeTabInfo.range}</strong>{" "}
+                (across 250g / 500g / 1kg)
+              </span>
+            </div>
+          )}
+
+          {/* Search, Weight Switcher, Veg Toggle & Sort Bar */}
+          <div className="bg-[#FFFDF9] border border-[#DED5CD] rounded-[8px] p-3 sm:p-4 mb-8 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
             <div className="relative flex-1">
               <Search className="w-4 h-4 text-[#8E8985] absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => onSearchChange(e.target.value)}
-                placeholder="Filter by name (e.g. Avakaya, Gongura Mutton, Sunnundalu, Idli Karam)..."
+                placeholder="Filter by name (e.g. Avakaya, Gongura Mutton, Sunnundalu, Kaju Pakam)..."
                 className="w-full pl-10 pr-4 py-2 rounded-[6px] bg-[#F9F4EF] border border-[#DED5CD] text-sm text-[#211E1E] focus:outline-none focus:border-[#E51E25]"
               />
             </div>
 
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
+              {/* Global Weight View Switcher */}
+              <div className="inline-flex items-center rounded-[6px] bg-[#F9F4EF] border border-[#DED5CD] p-0.5 text-xs font-semibold">
+                <button
+                  type="button"
+                  onClick={() => setActiveWeightView("default")}
+                  className={`px-2.5 py-1.5 rounded-[4px] transition-colors cursor-pointer ${
+                    activeWeightView === "default"
+                      ? "bg-[#211E1E] text-white"
+                      : "text-[#545252] hover:text-[#211E1E]"
+                  }`}
+                >
+                  Standard
+                </button>
+                {PACK_WEIGHTS.map((w) => (
+                  <button
+                    key={w}
+                    type="button"
+                    onClick={() => setActiveWeightView(w)}
+                    className={`px-2.5 py-1.5 rounded-[4px] transition-colors cursor-pointer ${
+                      activeWeightView === w
+                        ? "bg-[#E51E25] text-white"
+                        : "text-[#545252] hover:text-[#211E1E]"
+                    }`}
+                  >
+                    {w}
+                  </button>
+                ))}
+              </div>
+
               <label className="inline-flex items-center gap-2 px-3 py-2 rounded-[6px] bg-[#F9F4EF] border border-[#DED5CD] text-xs sm:text-sm font-medium text-[#211E1E] cursor-pointer select-none">
                 <input
                   type="checkbox"
@@ -287,6 +365,7 @@ export default function ProductCatalogSection({
                   onSelectCategory("all");
                   onSearchChange("");
                   setVegOnly(false);
+                  setActiveWeightView("default");
                 }}
                 className="mt-4 px-5 py-2 rounded-[6px] bg-[#E51E25] text-white text-sm font-semibold cursor-pointer"
               >
@@ -299,17 +378,93 @@ export default function ProductCatalogSection({
                 <ProductCard
                   key={product.id}
                   product={product}
+                  activeWeightOverride={activeWeightView}
                   onAddToCart={onAddToCart}
                   onQuickView={onQuickView}
-                  justAdded={recentlyAddedId === product.id}
+                  justAdded={recentlyAddedKey?.startsWith(product.id + "-") ?? false}
                 />
               ))}
             </div>
           )}
+
+          {/* Complete 250g / 500g / 1kg Rate Reference Card */}
+          <div className="mt-14 bg-[#FFFDF9] border border-[#DED5CD] rounded-[10px] p-5 sm:p-8 shadow-sm">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E51E25]">
+                  Transparent Pricing Across All Pack Sizes
+                </p>
+                <h3 className="text-xl sm:text-2xl font-semibold text-[#211E1E]">
+                  Complete <span className="heading-highlight">Price List</span>{" "}
+                  (250g / 500g / 1kg)
+                </h3>
+              </div>
+              <span className="text-xs text-[#545252]">
+                Click any item in the grid above to add 250g, 500g, or 1kg to your basket
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              {[
+                {
+                  title: "Pickles – Veg",
+                  items: PRODUCTS.filter((p) => p.category === "veg-pickles"),
+                },
+                {
+                  title: "Pickles – Non-Veg",
+                  items: PRODUCTS.filter((p) => p.category === "non-veg-pickles"),
+                },
+                {
+                  title: "Sweets & Snacks",
+                  items: PRODUCTS.filter((p) => p.category === "sweets"),
+                },
+              ].map((group) => (
+                <div
+                  key={group.title}
+                  className="border border-[#DED5CD] rounded-[8px] overflow-hidden bg-[#F9F4EF]/50"
+                >
+                  <div className="px-4 py-2.5 bg-[#F6E8DE] border-b border-[#DED5CD] font-semibold text-sm text-[#8B1218]">
+                    {group.title}
+                  </div>
+                  <table className="w-full text-xs sm:text-[13px]">
+                    <thead>
+                      <tr className="border-b border-[#DED5CD] text-[#545252] bg-[#FDF8E4]">
+                        <th className="text-left py-2 px-3 font-semibold">Item</th>
+                        <th className="text-right py-2 px-2 font-semibold">250g</th>
+                        <th className="text-right py-2 px-2 font-semibold">500g</th>
+                        <th className="text-right py-2 px-3 font-semibold">1kg</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {group.items.map((item) => (
+                        <tr
+                          key={item.id}
+                          className="border-b border-[#DED5CD]/50 last:border-b-0 hover:bg-[#FDF8E4]/70"
+                        >
+                          <td className="py-2 px-3 font-medium text-[#211E1E]">
+                            {item.name}
+                          </td>
+                          <td className="py-2 px-2 text-right text-[#545252]">
+                            ₹{formatPrice(item.prices["250g"])}
+                          </td>
+                          <td className="py-2 px-2 text-right text-[#545252]">
+                            ₹{formatPrice(item.prices["500g"])}
+                          </td>
+                          <td className="py-2 px-3 text-right font-semibold text-[#211E1E]">
+                            ₹{formatPrice(item.prices["1kg"])}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* 4. "Last Seen on Your Plate" – Signature Karam Podis (Priya Foods Style Section) */}
+      {/* 4. "Last Seen on Your Plate" – Signature Karam Podis */}
       <section className="py-12 sm:py-16 bg-[#FDF8E4] border-t border-[#DED5CD]">
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8">
@@ -324,8 +479,8 @@ export default function ProductCatalogSection({
               </h2>
             </div>
             <p className="text-sm text-[#545252]">
-              250g Aroma-Sealed Packs • Perfect with hot idli, dosa &amp; ghee
-              rice
+              250g / 500g / 1kg Aroma-Sealed Packs • Perfect with hot idli, dosa
+              &amp; ghee rice
             </p>
           </div>
 
@@ -336,7 +491,7 @@ export default function ProductCatalogSection({
                 product={product}
                 onAddToCart={onAddToCart}
                 onQuickView={onQuickView}
-                justAdded={recentlyAddedId === product.id}
+                justAdded={recentlyAddedKey?.startsWith(product.id + "-") ?? false}
               />
             ))}
           </div>

@@ -1,26 +1,43 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { X, Star, ShoppingBag, Plus, Minus, CheckCircle2 } from "lucide-react";
-import { Product } from "@/data/products";
+import {
+  PACK_WEIGHTS,
+  PackWeight,
+  Product,
+  formatPrice,
+} from "@/data/products";
 
 interface QuickViewModalProps {
   product: Product | null;
+  initialWeight?: PackWeight;
   onClose: () => void;
-  onAddToCart: (product: Product, qty: number) => void;
+  onAddToCart: (product: Product, weight: PackWeight, qty: number) => void;
 }
 
 export default function QuickViewModal({
   product,
+  initialWeight,
   onClose,
   onAddToCart,
 }: QuickViewModalProps) {
   const [qty, setQty] = useState(1);
+  const [selectedWeight, setSelectedWeight] = useState<PackWeight>("500g");
+
+  useEffect(() => {
+    if (product) {
+      setSelectedWeight(initialWeight ?? product.weight);
+      setQty(1);
+    }
+  }, [product, initialWeight]);
 
   if (!product) return null;
 
+  const unitPrice = product.prices[selectedWeight];
+
   const handleAdd = () => {
-    onAddToCart(product, qty);
+    onAddToCart(product, selectedWeight, qty);
     setQty(1);
     onClose();
   };
@@ -92,9 +109,42 @@ export default function QuickViewModal({
 
             <div className="flex items-baseline gap-2 pt-1">
               <span className="text-2xl font-bold text-[#E51E25]">
-                ₹{product.price.toLocaleString("en-IN")}
+                ₹{formatPrice(unitPrice)}
               </span>
-              <span className="text-sm text-[#545252]">/ {product.weight}</span>
+              <span className="text-sm text-[#545252]">/ {selectedWeight}</span>
+            </div>
+
+            {/* Pack Weight Selector */}
+            <div>
+              <div className="text-xs font-semibold uppercase tracking-wider text-[#211E1E] mb-2">
+                Select Pack Size
+              </div>
+              <div className="grid grid-cols-3 gap-2">
+                {PACK_WEIGHTS.map((w) => {
+                  const active = selectedWeight === w;
+                  return (
+                    <button
+                      key={w}
+                      type="button"
+                      onClick={() => setSelectedWeight(w)}
+                      className={`py-2 px-2 rounded-[6px] border text-center transition-all cursor-pointer ${
+                        active
+                          ? "bg-[#211E1E] text-white border-[#211E1E]"
+                          : "bg-[#F9F4EF] text-[#211E1E] border-[#DED5CD] hover:border-[#E51E25]"
+                      }`}
+                    >
+                      <div className="text-xs font-bold">{w}</div>
+                      <div
+                        className={`text-[11px] ${
+                          active ? "text-[#F6C453]" : "text-[#545252]"
+                        }`}
+                      >
+                        ₹{formatPrice(product.prices[w])}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             <p className="text-sm text-[#545252] leading-relaxed">
@@ -149,7 +199,7 @@ export default function QuickViewModal({
               className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-[6px] bg-[#E51E25] hover:bg-[#C8161D] text-white font-semibold text-sm transition-colors cursor-pointer"
             >
               <ShoppingBag className="w-4 h-4" />
-              Add to Basket • ₹{(product.price * qty).toLocaleString("en-IN")}
+              Add ({selectedWeight}) • ₹{formatPrice(unitPrice * qty)}
             </button>
           </div>
         </div>

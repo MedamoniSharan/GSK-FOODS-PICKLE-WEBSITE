@@ -1,21 +1,45 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import { Eye, Plus, ShoppingBag, Star, Check } from "lucide-react";
-import { Product } from "@/data/products";
+import {
+  PACK_WEIGHTS,
+  PackWeight,
+  Product,
+  formatPrice,
+} from "@/data/products";
 
 interface ProductCardProps {
   product: Product;
-  onAddToCart: (product: Product) => void;
-  onQuickView: (product: Product) => void;
+  activeWeightOverride?: PackWeight | "default";
+  onAddToCart: (product: Product, weight: PackWeight) => void;
+  onQuickView: (product: Product, weight: PackWeight) => void;
   justAdded?: boolean;
 }
 
 export default function ProductCard({
   product,
+  activeWeightOverride = "default",
   onAddToCart,
   onQuickView,
   justAdded = false,
 }: ProductCardProps) {
+  const [selectedWeight, setSelectedWeight] = useState<PackWeight>(
+    activeWeightOverride === "default" ? product.weight : activeWeightOverride
+  );
+
+  useEffect(() => {
+    if (activeWeightOverride === "default") {
+      setSelectedWeight(product.weight);
+    } else {
+      setSelectedWeight(activeWeightOverride);
+    }
+  }, [activeWeightOverride, product.weight]);
+
+  const currentPrice = product.prices[selectedWeight];
+  const minPrice = product.prices["250g"];
+  const maxPrice = product.prices["1kg"];
+
   return (
     <article className="group bg-[#FFFDF9] border border-[#DED5CD] rounded-[8px] overflow-hidden flex flex-col hover:border-[#D68641] hover:shadow-[0_12px_28px_rgba(33,30,30,0.08)] transition-all duration-300">
       {/* Image Stage */}
@@ -50,7 +74,7 @@ export default function ProductCard({
         {/* Quick View Hover Pill */}
         <button
           type="button"
-          onClick={() => onQuickView(product)}
+          onClick={() => onQuickView(product, selectedWeight)}
           className="absolute bottom-3 right-3 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/95 hover:bg-[#211E1E] text-[#211E1E] hover:text-white text-xs font-medium shadow-md opacity-95 sm:opacity-0 sm:group-hover:opacity-100 transition-all cursor-pointer"
         >
           <Eye className="w-3.5 h-3.5" />
@@ -71,7 +95,7 @@ export default function ProductCard({
         </div>
 
         <h3
-          onClick={() => onQuickView(product)}
+          onClick={() => onQuickView(product, selectedWeight)}
           className="text-base sm:text-[17px] font-semibold text-[#211E1E] group-hover:text-[#E51E25] transition-colors cursor-pointer line-clamp-1"
         >
           {product.name}
@@ -81,10 +105,10 @@ export default function ProductCard({
           {product.shortDescription}
         </p>
 
-        {/* Pack Size & Spice Tag */}
-        <div className="flex items-center gap-2 mt-3">
-          <span className="text-xs font-semibold px-2 py-0.5 rounded bg-[#FDF8E4] border border-[#DED5CD] text-[#211E1E]">
-            {product.weight}
+        {/* Price Range & Spice Tag */}
+        <div className="flex items-center justify-between gap-2 mt-2.5">
+          <span className="text-[11px] font-medium text-[#6E6A67]">
+            Range: ₹{formatPrice(minPrice)} – ₹{formatPrice(maxPrice)}
           </span>
           {product.spiceLevel && (
             <span
@@ -101,20 +125,48 @@ export default function ProductCard({
           )}
         </div>
 
+        {/* Interactive Weight Selector (250g / 500g / 1kg) */}
+        <div className="grid grid-cols-3 gap-1.5 mt-3">
+          {PACK_WEIGHTS.map((w) => {
+            const active = selectedWeight === w;
+            return (
+              <button
+                key={w}
+                type="button"
+                onClick={() => setSelectedWeight(w)}
+                className={`py-1.5 px-1 rounded-[5px] text-center border transition-all cursor-pointer ${
+                  active
+                    ? "bg-[#211E1E] text-white border-[#211E1E] shadow-xs"
+                    : "bg-[#F9F4EF] text-[#211E1E] border-[#DED5CD] hover:border-[#E51E25]"
+                }`}
+              >
+                <div className="text-[11px] font-bold leading-tight">{w}</div>
+                <div
+                  className={`text-[10px] leading-tight mt-0.5 ${
+                    active ? "text-[#F6C453]" : "text-[#545252]"
+                  }`}
+                >
+                  ₹{formatPrice(product.prices[w])}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
         {/* Price + Add to Cart */}
-        <div className="mt-auto pt-4 flex items-center justify-between gap-2 border-t border-[#DED5CD]/60">
+        <div className="mt-auto pt-3.5 mt-3 flex items-center justify-between gap-2 border-t border-[#DED5CD]/60">
           <div>
             <div className="text-lg font-bold text-[#211E1E]">
-              ₹{product.price.toLocaleString("en-IN")}
+              ₹{formatPrice(currentPrice)}
             </div>
             <div className="text-[11px] text-[#545252]">
-              per {product.weight}
+              per {selectedWeight} pack
             </div>
           </div>
 
           <button
             type="button"
-            onClick={() => onAddToCart(product)}
+            onClick={() => onAddToCart(product, selectedWeight)}
             className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[6px] text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
               justAdded
                 ? "bg-[#1E7E34] text-white"

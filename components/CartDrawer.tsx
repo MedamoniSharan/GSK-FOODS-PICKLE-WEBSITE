@@ -10,10 +10,18 @@ import {
   MessageCircle,
   Truck,
 } from "lucide-react";
-import { BUSINESS_INFO, Product } from "@/data/products";
+import {
+  BUSINESS_INFO,
+  PackWeight,
+  Product,
+  formatPrice,
+} from "@/data/products";
 
 export interface CartItem {
+  key: string;
   product: Product;
+  weight: PackWeight;
+  unitPrice: number;
   quantity: number;
 }
 
@@ -21,8 +29,8 @@ interface CartDrawerProps {
   open: boolean;
   onClose: () => void;
   items: CartItem[];
-  onUpdateQty: (productId: string, delta: number) => void;
-  onRemoveItem: (productId: string) => void;
+  onUpdateQty: (itemKey: string, delta: number) => void;
+  onRemoveItem: (itemKey: string) => void;
   onClearCart: () => void;
 }
 
@@ -39,7 +47,7 @@ export default function CartDrawer({
   if (!open) return null;
 
   const subtotal = items.reduce(
-    (sum, item) => sum + item.product.price * item.quantity,
+    (sum, item) => sum + item.unitPrice * item.quantity,
     0
   );
   const totalCount = items.reduce((sum, item) => sum + item.quantity, 0);
@@ -50,11 +58,13 @@ export default function CartDrawer({
     `Hello GSK FOODS! I would like to place an order:\n\n${items
       .map(
         (i) =>
-          `• ${i.product.name} (${i.product.weight}) x ${i.quantity} = ₹${
-            i.product.price * i.quantity
-          }`
+          `• ${i.product.name} (${i.weight}) x ${i.quantity} = ₹${formatPrice(
+            i.unitPrice * i.quantity
+          )}`
       )
-      .join("\n")}\n\nTotal: ₹${subtotal.toLocaleString("en-IN")}\nPlease confirm availability & delivery.`
+      .join("\n")}\n\nTotal: ₹${formatPrice(
+      subtotal
+    )}\nPlease confirm availability & delivery.`
   );
 
   return (
@@ -93,7 +103,7 @@ export default function CartDrawer({
               </span>
             ) : (
               <span>
-                Add <strong>₹{remainingForFree}</strong> more for{" "}
+                Add <strong>₹{formatPrice(remainingForFree)}</strong> more for{" "}
                 <strong>Free Delivery</strong> (above ₹750)
               </span>
             )}
@@ -118,7 +128,7 @@ export default function CartDrawer({
               </p>
               <p className="text-xs text-[#545252] mt-1 max-w-xs">
                 Add authentic Avakaya, Boneless Chicken Pickle, Sunnundalu, or
-                Karam Podis to get started.
+                Karam Podis in 250g, 500g, or 1kg packs.
               </p>
               <button
                 type="button"
@@ -129,9 +139,9 @@ export default function CartDrawer({
               </button>
             </div>
           ) : (
-            items.map(({ product, quantity }) => (
+            items.map(({ key, product, weight, unitPrice, quantity }) => (
               <div
-                key={product.id}
+                key={key}
                 className="bg-[#FFFDF9] border border-[#DED5CD] rounded-[8px] p-3 flex gap-3"
               >
                 <img
@@ -146,12 +156,15 @@ export default function CartDrawer({
                         {product.name}
                       </h4>
                       <p className="text-xs text-[#545252]">
-                        {product.weight} • ₹{product.price}
+                        <span className="font-semibold text-[#8B1218]">
+                          {weight}
+                        </span>{" "}
+                        • ₹{formatPrice(unitPrice)}
                       </p>
                     </div>
                     <button
                       type="button"
-                      onClick={() => onRemoveItem(product.id)}
+                      onClick={() => onRemoveItem(key)}
                       aria-label={`Remove ${product.name}`}
                       className="text-[#8E8985] hover:text-[#E51E25] p-1 cursor-pointer"
                     >
@@ -163,7 +176,7 @@ export default function CartDrawer({
                     <div className="inline-flex items-center border border-[#DED5CD] rounded-[6px] bg-[#F9F4EF]">
                       <button
                         type="button"
-                        onClick={() => onUpdateQty(product.id, -1)}
+                        onClick={() => onUpdateQty(key, -1)}
                         className="px-2 py-1 hover:bg-[#EDE4DA] text-[#211E1E] cursor-pointer"
                         aria-label="Decrease quantity"
                       >
@@ -174,7 +187,7 @@ export default function CartDrawer({
                       </span>
                       <button
                         type="button"
-                        onClick={() => onUpdateQty(product.id, 1)}
+                        onClick={() => onUpdateQty(key, 1)}
                         className="px-2 py-1 hover:bg-[#EDE4DA] text-[#211E1E] cursor-pointer"
                         aria-label="Increase quantity"
                       >
@@ -183,7 +196,7 @@ export default function CartDrawer({
                     </div>
 
                     <span className="font-bold text-sm text-[#211E1E]">
-                      ₹{(product.price * quantity).toLocaleString("en-IN")}
+                      ₹{formatPrice(unitPrice * quantity)}
                     </span>
                   </div>
                 </div>
@@ -198,7 +211,7 @@ export default function CartDrawer({
             <div className="flex items-center justify-between text-sm">
               <span className="text-[#545252]">Subtotal</span>
               <span className="text-lg font-bold text-[#211E1E]">
-                ₹{subtotal.toLocaleString("en-IN")}
+                ₹{formatPrice(subtotal)}
               </span>
             </div>
 
