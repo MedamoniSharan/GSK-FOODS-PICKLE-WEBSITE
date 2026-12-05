@@ -128,7 +128,7 @@ export const CATEGORIES: CategoryTile[] = [
     title: "Sweets & Snacks",
     subtitle: "Homemade Jaggery & Pure Ghee Delicacies",
     countLabel: "9 Varieties • 250g / 500g / 1kg",
-    image: "/images/products/sunnundalu.jpg",
+    image: "/images/products/ghee-ariselu.jpg",
     accentColor: "#D68641",
   },
   {
@@ -836,11 +836,11 @@ export const CULINARY_STORIES = [
   {
     id: "s3",
     tag: "Festive Tradition",
-    title: "Pure Ghee & Jaggery: How Our Ariselu & Sunnundalu Are Made",
+    title: "Pure Ghee & Jaggery: How Our Ariselu & Chalimidi Are Made",
     excerpt:
-      "Hand-rolled in small batches using farm jaggery and roasted urad dal, preserving timeless Telugu festive warmth.",
+      "Hand-crafted in small batches using farm jaggery, rice batter, and pure ghee, preserving timeless Telugu festive warmth.",
     readTime: "3 min read",
-    image: "/images/products/sunnundalu.jpg",
+    image: "/images/banners/sweets-tradition.jpg",
   },
 ];
 
