@@ -265,6 +265,14 @@ export default function Footer({ onSelectCategory }: FooterProps) {
               © {new Date().getFullYear()} GSK FOODS – Taste of Guntur. All
               rights reserved.
             </p>
+            <div className="flex items-center gap-2">
+              <span>Made by</span>
+              <img
+                src="/images/staffarc-logo.avif"
+                alt="Staffarc"
+                className="h-5 w-auto object-contain"
+              />
+            </div>
             <p>Nehru Nagar 10th line, Guntur • Open 24/7</p>
           </div>
         </div>
