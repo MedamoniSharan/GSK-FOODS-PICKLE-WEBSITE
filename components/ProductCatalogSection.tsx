@@ -56,7 +56,7 @@ const TABS: {
     id: "sweets",
     label: "Sweets & Snacks",
     count: PRODUCTS.filter((p) => p.category === "sweets").length,
-    range: "₹87.50 – ₹1,000",
+    range: "₹87.50 – ₹1,400",
   },
   {
     id: "karam-podis",
