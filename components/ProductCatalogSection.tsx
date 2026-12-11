@@ -426,7 +426,8 @@ export default function ProductCatalogSection({
                   <div className="px-4 py-2.5 bg-[#F6E8DE] border-b border-[#DED5CD] font-semibold text-sm text-[#8B1218]">
                     {group.title}
                   </div>
-                  <table className="w-full text-xs sm:text-[13px]">
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-xs sm:text-[13px] min-w-[300px]">
                     <thead>
                       <tr className="border-b border-[#DED5CD] text-[#545252] bg-[#FDF8E4]">
                         <th className="text-left py-2 px-3 font-semibold">Item</th>
@@ -456,7 +457,8 @@ export default function ProductCatalogSection({
                         </tr>
                       ))}
                     </tbody>
-                  </table>
+                    </table>
+                  </div>
                 </div>
               ))}
             </div>

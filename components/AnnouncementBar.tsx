@@ -47,11 +47,11 @@ export default function AnnouncementBar() {
           <ChevronLeft className="w-3.5 h-3.5" />
         </button>
 
-        <p className="text-center truncate flex-1 tracking-wide">
-          <span>{current.text}</span>{" "}
+        <p className="text-center flex-1 tracking-wide flex items-center justify-center gap-1.5 min-w-0">
+          <span className="truncate">{current.text}</span>
           <a
             href={current.href}
-            className="underline underline-offset-2 font-semibold ml-1.5 hover:text-[#FDF8E4]"
+            className="underline underline-offset-2 font-semibold hover:text-[#FDF8E4] shrink-0"
           >
             {current.ctaLabel}
           </a>

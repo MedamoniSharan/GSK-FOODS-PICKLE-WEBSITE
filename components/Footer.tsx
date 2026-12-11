@@ -260,7 +260,7 @@ export default function Footer({ onSelectCategory }: FooterProps) {
             </div>
           </div>
 
-          <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#6E6A67]">
+          <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#6E6A67] text-center sm:text-left">
             <p>
               © {new Date().getFullYear()} GSK FOODS – Taste of Guntur. All
               rights reserved.
