@@ -38,7 +38,7 @@ export default function Navbar({
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-[#F9F4EF]/95 backdrop-blur-md border-b border-[#DED5CD] shadow-[0_2px_12px_rgba(33,30,30,0.04)]">
+    <header className="sticky top-0 z-40 bg-[#F9F4EF] border-b border-[#DED5CD] shadow-[0_2px_12px_rgba(33,30,30,0.04)]">
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
         <div className="h-[74px] sm:h-[82px] flex items-center justify-between gap-4">
           {/* Mobile menu toggle + Brand Logo */}
@@ -231,7 +231,7 @@ export default function Navbar({
 
       {/* Mobile Navigation Drawer */}
       {mobileMenuOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex">
+        <div className="fixed inset-0 h-dvh z-50 lg:hidden flex">
           <div
             className="fixed inset-0 bg-black/50"
             onClick={() => setMobileMenuOpen(false)}
