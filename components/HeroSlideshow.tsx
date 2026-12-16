@@ -22,7 +22,7 @@ const SLIDES = [
     primaryCat: "veg-pickles" as ProductCategory,
     secondaryCta: "Non-Veg Specials",
     secondaryCat: "non-veg-pickles" as ProductCategory,
-    badges: ["Avakaya ₹250/500g", "Boneless Chicken ₹500/500g", "Gongura Mutton ₹700/500g"],
+    badges: ["Avakaya ₹350/500g", "Boneless Chicken ₹650/500g", "Gongura Mutton ₹1,100/500g"],
   },
   {
     id: 1,
@@ -37,7 +37,7 @@ const SLIDES = [
     primaryCat: "sweets" as ProductCategory,
     secondaryCta: "Shop Karam Podis",
     secondaryCat: "karam-podis" as ProductCategory,
-    badges: ["Sunnundalu ₹700/kg", "Dry Fruit Laddu ₹1,000/kg", "Idli Karam ₹180/250g"],
+    badges: ["Sunnundalu ₹900/kg", "Dry Fruit Laddu ₹1,500/kg", "Idli Karam ₹180/250g"],
   },
   {
     id: 2,
